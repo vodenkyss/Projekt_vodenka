@@ -1,0 +1,8 @@
+{
+  "scenario_file": "data/vo1.json",
+  "workers": 4,
+  "mode": "ALL",
+  "limit": 10,
+  "timeout_sec": 30,
+  "split_depth": 2
+}

@@ -1,0 +1,47 @@
+{
+  "name": "VO1 - Jednoduche planovani",
+  "days": ["Po", "Ut"],
+  "weekend_days": ["So", "Ne"],
+  "doctors": [
+    {
+      "id": "Adam",
+      "quals": [],
+      "unavailable_days": [],
+      "only_shift": null,
+      "min_shifts": 0,
+      "max_shifts": null,
+      "max_consecutive_days": null,
+      "no_night_to_day": false,
+      "no_consecutive_nights": false,
+      "prefer_shift": null
+    },
+    {
+      "id": "Barbora",
+      "quals": [],
+      "unavailable_days": [],
+      "only_shift": null,
+      "min_shifts": 0,
+      "max_shifts": null,
+      "max_consecutive_days": null,
+      "no_night_to_day": false,
+      "no_consecutive_nights": false,
+      "prefer_shift": null
+    }
+  ],
+  "shifts": {
+    "weekday": {
+      "D": { "count": 1, "required_quals": [] },
+      "N": { "count": 1, "required_quals": [] }
+    },
+    "weekend": {
+      "D": { "count": 1, "required_quals": [] },
+      "N": { "count": 1, "required_quals": [] }
+    }
+  },
+  "max_shifts_per_day": 1,
+  "rules": {
+    "must_pair_with": {},
+    "cannot_pair": [],
+    "weekend_only_pair": []
+  }
+}

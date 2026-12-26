@@ -1,0 +1,18 @@
+{
+  "name": "VT2 - Individualni dostupnost lekaru",
+  "days": ["Po", "Ut", "St", "Ct", "Pa", "So", "Ne"],
+  "weekend_days": ["So", "Ne"],
+  "doctors": [
+    { "id": "Adam", "quals": [], "unavailable_days": ["Po", "St"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": true, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Barbora", "quals": [], "unavailable_days": ["So", "Ne"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": true, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Cyril", "quals": [], "unavailable_days": [], "only_shift": "N", "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": true, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "David", "quals": [], "unavailable_days": [], "only_shift": null, "min_shifts": 2, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": true, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Eva", "quals": [], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": 3, "max_consecutive_days": null, "no_night_to_day": true, "no_consecutive_nights": false, "prefer_shift": null }
+  ],
+  "shifts": {
+    "weekday": { "D": { "count": 1, "required_quals": [] }, "N": { "count": 1, "required_quals": [] } },
+    "weekend": { "D": { "count": 1, "required_quals": [] }, "N": { "count": 1, "required_quals": [] } }
+  },
+  "max_shifts_per_day": 1,
+  "rules": { "must_pair_with": {}, "cannot_pair": [], "weekend_only_pair": [] }
+}

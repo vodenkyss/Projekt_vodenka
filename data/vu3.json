@@ -1,0 +1,25 @@
+{
+  "name": "VU3 - Kvalifikace a vztahy mezi lekari",
+  "days": ["Po", "Ut", "St", "Ct", "Pa", "So", "Ne"],
+  "weekend_days": ["So", "Ne"],
+  "doctors": [
+    { "id": "Adam", "quals": ["chirurgie"], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Barbora", "quals": ["chirurgie"], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Cyril", "quals": ["chirurgie"], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "David", "quals": [], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Eva", "quals": [], "unavailable_days": ["Ut", "Ct"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Filip", "quals": [], "unavailable_days": ["So", "Ne"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "Gabriela", "quals": ["chirurgie", "intenzivni"], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": true, "prefer_shift": null },
+    { "id": "Hana", "quals": ["anesteziologie"], "unavailable_days": [], "only_shift": "D", "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null }
+  ],
+  "shifts": {
+    "weekday": { "D": { "count": 2, "required_quals": ["chirurgie"] }, "N": { "count": 2, "required_quals": ["chirurgie"] } },
+    "weekend": { "D": { "count": 2, "required_quals": ["chirurgie"] }, "N": { "count": 2, "required_quals": ["chirurgie"] } }
+  },
+  "max_shifts_per_day": 1,
+  "rules": {
+    "must_pair_with": { "David": ["Adam", "Gabriela"] },
+    "cannot_pair": [["Barbora", "Cyril"]],
+    "weekend_only_pair": []
+  }
+}
