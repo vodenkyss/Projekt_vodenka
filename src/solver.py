@@ -5,7 +5,6 @@ import itertools
 import json
 import os
 import time
-from multiprocessing import Event, Lock, Process, Queue, Value
 from multiprocessing import Array, Event, Lock, Process, Queue, Value
 
 

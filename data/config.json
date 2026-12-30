@@ -1,7 +1,7 @@
 {
-  "scenario_file": "data/vo1.json",
+  "scenario_file": "data/vu3.json",
   "workers": 4,
-  "mode": "ALL",
+  "mode": "LIMIT",
   "limit": 10,
   "timeout_sec": 30,
   "split_depth": 2

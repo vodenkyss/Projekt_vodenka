@@ -7,8 +7,8 @@ import threading
 import time
 from multiprocessing import Process, freeze_support
 
-from src.exporter import export_html, format_console
-from src.solver import (
+from exporter import export_html, format_console
+from solver import (
     create_run_context,
     generate_prefixes,
     log_event,
