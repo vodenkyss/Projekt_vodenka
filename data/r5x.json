@@ -1,0 +1,19 @@
+{
+  "name": "R5X - Nedostatek personalu",
+  "days": ["Po", "Ut", "St", "Ct", "Pa", "So", "Ne"],
+  "weekend_days": ["So", "Ne"],
+  "doctors": [
+    { "id": "L1", "quals": [], "unavailable_days": ["Pa"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "L2", "quals": [], "unavailable_days": ["Pa"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "L3", "quals": [], "unavailable_days": ["Pa"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "L4", "quals": [], "unavailable_days": ["Pa"], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "L5", "quals": [], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null },
+    { "id": "L6", "quals": [], "unavailable_days": [], "only_shift": null, "min_shifts": 0, "max_shifts": null, "max_consecutive_days": null, "no_night_to_day": false, "no_consecutive_nights": false, "prefer_shift": null }
+  ],
+  "shifts": {
+    "weekday": { "D": { "count": 2, "required_quals": [] }, "N": { "count": 2, "required_quals": [] } },
+    "weekend": { "D": { "count": 2, "required_quals": [] }, "N": { "count": 2, "required_quals": [] } }
+  },
+  "max_shifts_per_day": 1,
+  "rules": { "must_pair_with": {}, "cannot_pair": [], "weekend_only_pair": [] }
+}
