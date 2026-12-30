@@ -68,6 +68,23 @@ def preflight_check(data, slots):
                 errors.append(
                     f"{slot['day']} {slot['shift']}: chybí lékař s kvalifikací '{q}'."
                 )
+    max_per_day = data.get("max_shifts_per_day", 1)
+    by_day = {}
+    for slot in slots:
+        by_day.setdefault(slot["day"], []).append(slot)
+
+    for day, day_slots in by_day.items():
+        needed = sum(s["count"] for s in day_slots)
+        avail_day = [
+            d for d in docs
+            if day not in d.get("unavailable_days", [])
+        ]
+        capacity = len(avail_day) * max_per_day
+        if capacity < needed:
+            errors.append(
+                f"{day}: celkem potřeba {needed} lékařů-směn, "
+                f"ale při limitu {max_per_day}/den je kapacita jen {capacity}."
+            )
     return errors
 
 
