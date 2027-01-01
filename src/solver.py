@@ -9,6 +9,7 @@ from multiprocessing import Array, Event, Lock, Process, Queue, Value
 
 
 def log_event(log_q, worker, event, **info):
+    # Pošle událost do fronty pro logger proces
     log_q.put({
         "ts": round(time.time(), 3),
         "pid": os.getpid(),
@@ -19,17 +20,19 @@ def log_event(log_q, worker, event, **info):
 
 
 def logger_loop(log_q, log_path):
+    # Běží v samostatném procesu, aby se workery nepraly o zápis do jednoho souboru
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as f:
         while True:
             msg = log_q.get()
-            if msg is None:
+            if msg is None: # signál k ukončení loggeru
                 break
             f.write(json.dumps(msg, ensure_ascii=False) + "\n")
-            f.flush()
+            f.flush() # rovnou na disk, kdyby spadl OS
 
 
 def build_slots(data):
+    # Převede dny z JSONu na plochý seznam směn (Po D, Po N, Ut D...), ať se v DFS jen posouvá index
     slots = []
     weekends = set(data.get("weekend_days", []))
     for day_idx, day_name in enumerate(data["days"]):
@@ -49,6 +52,7 @@ def build_slots(data):
 
 
 def preflight_check(data, slots):
+    # Rychlá kontrola ještě před spuštěním procesů - chytá zjevné blbosti jako v R5X
     errors = []
     docs = data["doctors"]
     for slot in slots:
@@ -67,6 +71,7 @@ def preflight_check(data, slots):
                 errors.append(
                     f"{slot['day']} {slot['shift']}: chybí lékař s kvalifikací '{q}'."
                 )
+    # Kontrola celkové kapacity za celý den (důležité při max_shifts_per_day = 1)
     max_per_day = data.get("max_shifts_per_day", 1)
     by_day = {}
     for slot in slots:
@@ -88,6 +93,7 @@ def preflight_check(data, slots):
 
 
 def can_take_slot(doc, slot, assigned, max_per_day):
+    # Kontroluje individuální omezení jednoho lékaře pro danou směnu
     did = doc["id"]
     if slot["day"] in doc.get("unavailable_days", []):
         return False
@@ -99,6 +105,7 @@ def can_take_slot(doc, slot, assigned, max_per_day):
     worked_days = set()
     night_days = set()
 
+    # Spočítá, co už má lékař v aktuální větvi rozpisu přiřazeno
     for s_idx, team in enumerate(assigned):
         if did in team:
             total += 1
@@ -115,12 +122,15 @@ def can_take_slot(doc, slot, assigned, max_per_day):
         return False
 
     d_idx = slot["day_idx"]
+    # Po noční nesmí další den na denní
     if slot["shift"] == "D" and doc.get("no_night_to_day") and (d_idx - 1) in night_days:
         return False
+    # Zákaz dvou nočních po sobě
     if slot["shift"] == "N" and doc.get("no_consecutive_nights") and (d_idx - 1) in night_days:
         return False
 
     max_cons = doc.get("max_consecutive_days")
+    # Kontrola max dnů v kuse bez volna
     if max_cons is not None and d_idx not in worked_days:
         streak = 1
         prev = d_idx - 1
@@ -134,20 +144,24 @@ def can_take_slot(doc, slot, assigned, max_per_day):
 
 
 def valid_team(team, slot, docs_by_id, rules):
+    # Kontroluje celou skupinu lékařů na jednu směnu (kvalifikace + vztahy mezi nimi)
     team_set = set(team)
     for q in slot["req_quals"]:
         if not any(q in docs_by_id[d].get("quals", []) for d in team):
             return False
 
+    # Např. David může jen s Adamem nebo Gabrielou
     for d in team:
         req = rules.get("must_pair_with", {}).get(d)
         if req and not (team_set & set(req)):
             return False
 
+    # Např. David může jen s Adamem nebo Gabrielou
     for a, b in rules.get("cannot_pair", []):
         if a in team_set and b in team_set:
             return False
 
+    # Dvojice, co spolu můžou jen o víkendu
     if not slot["weekend"]:
         for a, b in rules.get("weekend_only_pair", []):
             if a in team_set and b in team_set:
@@ -157,6 +171,7 @@ def valid_team(team, slot, docs_by_id, rules):
 
 
 def check_min_shifts(data, slots, assigned):
+    # Prořezávání stromu: když už lékař ani teoreticky nestihne své min_shifts, větev zahodím
     idx = len(assigned)
     counts = {d["id"]: 0 for d in data["doctors"]}
     for team in assigned:
@@ -176,6 +191,7 @@ def check_min_shifts(data, slots, assigned):
 
 
 def score_schedule(data, slots, assigned):
+    # Měkké preference (neblokují rozpis, jen řadí výsledky v HTML exportu)
     docs_by_id = {d["id"]: d for d in data["doctors"]}
     score = 0
     for s, team in zip(slots, assigned):
@@ -186,16 +202,19 @@ def score_schedule(data, slots, assigned):
 
 
 def slot_candidates(data, slots, assigned, slot):
+    # Vrátí postupně (yield) všechny platné kombinace lékařů pro jednu směnu
     docs_by_id = {d["id"]: d for d in data["doctors"]}
     max_per_day = data.get("max_shifts_per_day", 1)
     rules = data.get("rules", {})
     avail = [d["id"] for d in data["doctors"] if can_take_slot(d, slot, assigned, max_per_day)]
+    # combinations neřeší pořadí, takže nevznikají duplicitní dvojice [A, B] a [B, A]
     for team in itertools.combinations(avail, slot["count"]):
         if valid_team(team, slot, docs_by_id, rules):
             yield list(team)
 
 
 def generate_prefixes(data, slots, split_depth):
+    # V hlavním procesu rozbalí prvních pár směn, ať má každý worker unikátní práci bez duplicit
     global slot_cache_ref
     slot_cache_ref = slots
     prefixes = []
@@ -230,6 +249,7 @@ def worker_loop(
     mode,
     limit,
 ):
+    # Na Windows se procesy spouští přes spawn, takže si každý nastaví svůj cache
     global slot_cache_ref
     slot_cache_ref = slots
     log_event(log_q, worker_id, "worker_start")
@@ -237,6 +257,7 @@ def worker_loop(
     def dfs(assigned):
         if stop_ev.is_set():
             return
+        # Pauza: wait() uspí proces v OS, takže nežere CPU
         if not pause_ev.is_set():
             worker_state_arr[worker_id] = 2  # 2 = paused
             log_event(log_q, worker_id, "paused")
@@ -246,12 +267,15 @@ def worker_loop(
             worker_state_arr[worker_id] = 1  # 1 = running
             log_event(log_q, worker_id, "resumed")
 
+        # Každý worker píše jen na svůj index -> nepotřebuje lock
         nodes_arr[worker_id] += 1
 
         if not check_min_shifts(data, slots, assigned):
             return
 
+        # Hotový rozpis
         if len(assigned) == len(slots):
+            # Lock proti race condition, aby dva workery nepřekročily LIMIT N
             with found_lock:
                 if mode == "LIMIT" and found_val.value >= limit:
                     stop_ev.set()
@@ -270,6 +294,7 @@ def worker_loop(
                 return
             dfs(assigned + [team])
 
+    # Bere unikátní prefixy z fronty, dokud není prázdná nebo nepřijde stop
     while not stop_ev.is_set():
         try:
             prefix = task_q.get_nowait()
@@ -284,6 +309,7 @@ def worker_loop(
 
 
 def create_run_context(data, config):
+    # Na jednom místě vytvoří všechny sdílené fronty a synchronizační primitiva
     slots = build_slots(data)
     workers = max(1, int(config.get("workers", 4)))
     task_q = Queue()
@@ -295,7 +321,7 @@ def create_run_context(data, config):
     found_val = Value("i", 0)
     found_lock = Lock()
     from multiprocessing import Array
-    nodes_arr = Array("q", workers)
+    nodes_arr = Array("q", workers) # "q" = 64bit int (pro velké počty uzlů)
     worker_state_arr = Array("i", workers)
     return {
         "slots": slots,
